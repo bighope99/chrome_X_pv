@@ -17,19 +17,12 @@
     style.id = 'cxh-style';
     style.textContent = `
       /* 記号で覆うのではなくCSSで不可視化＋擬似要素表示 */
-      article.cxh-hidden .cxh-num:not(.cxh-reveal) {
+      article.cxh-hidden .cxh-num {
         color: transparent !important;
       }
-      article.cxh-hidden .cxh-num:not(.cxh-reveal)::after {
+      article.cxh-hidden .cxh-num::after {
         content: '•••';
         color: currentColor;
-      }
-      /* Ctrl 押下時は常に表示 */
-      html.cxh-ctrl article .cxh-num {
-        color: inherit !important;
-      }
-      html.cxh-ctrl article .cxh-num::after {
-        content: none !important;
       }
       /* ボタンの見た目微調整（ダーク/ライト両対応） */
       .cxh-chip { font-family: inherit; }
@@ -49,20 +42,16 @@
     const el = node;
     if (el.classList.contains('cxh-num')) return;
     el.classList.add('cxh-num');
-    el.style.userSelect = 'none';
-    el.style.cursor = 'pointer';
-    el.title = 'クリックで表示';
-    el.addEventListener('click', (e) => {
-      e.stopPropagation();
-      // 個別表示トグル（記事が隠し状態でも単独で表示）
-      el.classList.toggle('cxh-reveal');
-    }, { capture: true });
+    // ボタンのみで制御するため、要素自体はインタラクティブにしない
+    el.style.userSelect = '';
+    el.style.cursor = '';
+    el.removeAttribute('title');
   }
 
   function unmaskNode(node) {
     if (!node || node.nodeType !== Node.ELEMENT_NODE) return;
     const el = node;
-    el.classList.remove('cxh-reveal');
+    // 何もしない（将来の個別解除用のフックとして残す）
   }
 
   function findCountSpanInButton(btn) {
@@ -106,8 +95,6 @@
 
   function unmaskMetricsInArticle(article) {
     article.classList.remove('cxh-hidden');
-    // 個別表示解除（任意）
-    article.querySelectorAll('.cxh-num.cxh-reveal').forEach(unmaskNode);
   }
 
   function findActionBarContainer(article) {
@@ -204,9 +191,6 @@
   }
 
   // 初回 & 遅延処理
-  // Ctrl 一時表示制御（CSSクラスで一括制御）
-  let CTRL_HELD = false;
-
   const start = () => {
     injectStyles();
     processAll();
@@ -235,21 +219,6 @@
     setInterval(() => {
       try { processAll(); } catch {}
     }, 3000);
-
-    // Ctrl 押下で全ポストの数値を一時表示、離したら元に戻す
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Control' && !CTRL_HELD) {
-        CTRL_HELD = true;
-        document.documentElement.classList.add('cxh-ctrl');
-      }
-    }, { capture: true });
-
-    window.addEventListener('keyup', (e) => {
-      if (e.key === 'Control') {
-        CTRL_HELD = false;
-        document.documentElement.classList.remove('cxh-ctrl');
-      }
-    }, { capture: true });
   };
 
   if (document.readyState === 'loading') {
