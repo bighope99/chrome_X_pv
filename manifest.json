@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "X Metrics Hider (PV Game Aid)",
+  "version": "0.1.0",
+  "description": "X(旧Twitter)のタイムラインでPV/いいね/リポスト等の数値を隠し、クリックで表示します。PV予想ゲームに最適。",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://x.com/*",
+        "https://www.x.com/*",
+        "https://twitter.com/*",
+        "https://www.twitter.com/*",
+        "https://mobile.twitter.com/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "host_permissions": [
+    "https://x.com/*",
+    "https://www.x.com/*",
+    "https://twitter.com/*",
+    "https://www.twitter.com/*",
+    "https://mobile.twitter.com/*"
+  ]
+}
